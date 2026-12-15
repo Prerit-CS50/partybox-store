@@ -3,71 +3,65 @@
 <title>PartyBox – Party supplies</title>
 <style>:root{--brand:#7c3aed;--brand2:#6d28d9;--soft:#f5f3ff;--bg:#faf9fc}
 *{box-sizing:border-box}
-body{margin:0;font-family:"Segoe UI",-apple-system,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:#1f2328;font-size:15px}
+body{margin:0;font-family:"Inter","Segoe UI",-apple-system,Roboto,Helvetica,Arial,sans-serif;background:#fff;color:#111;font-size:15px}
 a{color:inherit}
 button{font-family:inherit}
-.hdr{background:var(--brand);color:#fff}
-.hdr .in{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:22px}
-.logo{font-weight:800;font-size:23px;letter-spacing:-.5px;white-space:nowrap}
-.logo small{display:block;font-size:11px;font-weight:500;opacity:.85;letter-spacing:.2px}
-.search{flex:1;background:#fff;border-radius:8px;padding:10px 14px;color:#8a8f98;font-size:14px}
-.cartbtn{background:rgba(255,255,255,.18);border:0;color:#fff;padding:9px 14px;border-radius:8px;font-weight:600;cursor:pointer;white-space:nowrap}
-.subnav{background:var(--brand2);color:#fff;font-size:13px}
-.subnav .in{max-width:1080px;margin:0 auto;padding:8px 24px;display:flex;gap:22px;opacity:.95}
-.main{max-width:1080px;margin:0 auto;padding:22px 24px 80px}
-.steps{display:flex;gap:0;margin:0 0 20px;font-size:13px}
-.steps div{flex:1;text-align:center;padding:9px 4px;border-bottom:3px solid #d8dbe0;color:#8a8f98}
-.steps div.on{border-color:var(--brand);color:#1f2328;font-weight:700}
-.steps div.done{border-color:var(--brand);color:#5b616b}
-h1{font-size:24px;margin:0 0 6px}
-h2{font-size:18px;margin:0 0 12px}
-.muted{color:#6b7280;font-size:13.5px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.card{background:#fff;border:1px solid #e3e5e8;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
-.card .pic{height:170px;background:#f0f1f3;display:flex;align-items:center;justify-content:center;font-size:54px}
+.hdr{background:#fff;border-bottom:1px solid #ececec}
+.hdr .in{max-width:1000px;margin:0 auto;padding:18px 24px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-weight:800;font-size:21px;letter-spacing:-.4px;color:var(--brand)}
+.cartbtn{background:none;border:1px solid #ddd;color:#111;padding:8px 14px;border-radius:20px;font-weight:600;font-size:14px;cursor:pointer}
+.main{max-width:1000px;margin:0 auto;padding:30px 24px 80px}
+.steps{display:flex;margin:0 0 26px;font-size:13px}
+.steps div{flex:1;text-align:center;padding:8px 4px;border-bottom:2px solid #eee;color:#aaa}
+.steps div.on{border-color:#111;color:#111;font-weight:600}
+.steps div.done{border-color:#111;color:#666}
+h1{font-size:26px;margin:0 0 4px;font-weight:700;letter-spacing:-.3px}
+h2{font-size:17px;margin:0 0 12px;font-weight:600}
+.muted{color:#777;font-size:13.5px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px 22px}
+.card{background:#fff;display:flex;flex-direction:column}
+.card .pic{height:190px;background:#f6f6f6;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:54px}
 .card .pic img{width:100%;height:100%;object-fit:cover}
-.card .bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
-.card .nm{font-weight:700;font-size:15.5px}
-.card .ds{color:#6b7280;font-size:13px;line-height:1.45}
-.card .pr{font-weight:800;font-size:18px}
-.card .foot{margin-top:auto;display:flex;align-items:center;gap:10px}
+.card .bd{padding:12px 2px 0;display:flex;flex-direction:column;gap:6px;flex:1}
+.card .nm{font-weight:600;font-size:15px}
+.card .ds{color:#777;font-size:13px;line-height:1.45}
+.card .pr{font-weight:600;font-size:15px}
+.card .foot{margin-top:auto;padding-top:6px;display:flex;align-items:center;gap:10px}
 .opts{display:flex;flex-direction:column;gap:6px}
-.opt{display:flex;align-items:flex-start;gap:9px;border:1px solid #d8dbe0;border-radius:8px;padding:8px 10px;cursor:pointer;font-size:13.5px;line-height:1.35}
-.opt.sel{border-color:var(--brand);background:var(--soft)}
-.opt input{margin-top:2px;accent-color:var(--brand)}
-.opt .op{margin-left:auto;font-weight:700;white-space:nowrap}
-.btn{background:var(--brand);color:#fff;border:0;border-radius:9px;padding:11px 18px;font-weight:700;font-size:15px;cursor:pointer}
-.btn.full{width:100%;padding:14px}
-.btn.ghost{background:#fff;color:#1f2328;border:1px solid #cfd3d8}
-.btn.sm{padding:8px 14px;font-size:13.5px}
-.added{color:#15803d;font-size:13px;font-weight:600}
-.two{display:grid;grid-template-columns:1fr 330px;gap:24px;align-items:start}
-.box{background:#fff;border:1px solid #e3e5e8;border-radius:12px;padding:18px 20px;margin-bottom:16px}
-.line{display:flex;justify-content:space-between;gap:10px;padding:7px 0;font-size:14.5px}
-.line.tot{border-top:1px solid #e3e5e8;margin-top:8px;padding-top:12px;font-weight:800;font-size:17px}
+.opt{display:flex;align-items:flex-start;gap:9px;border:1px solid #e2e2e2;border-radius:8px;padding:8px 10px;cursor:pointer;font-size:13.5px;line-height:1.35}
+.opt.sel{border-color:#111}
+.opt input{margin-top:2px;accent-color:#111}
+.opt .op{margin-left:auto;font-weight:600;white-space:nowrap}
+.btn{background:#111;color:#fff;border:0;border-radius:8px;padding:11px 18px;font-weight:600;font-size:15px;cursor:pointer}
+.btn.full{width:100%;padding:13px}
+.btn.sm{padding:7px 14px;font-size:13.5px;background:#fff;color:#111;border:1px solid #111}
+.added{color:#555;font-size:13px}
+.two{display:grid;grid-template-columns:1fr 320px;gap:32px;align-items:start}
+.box{background:#fff;border:1px solid #ececec;border-radius:10px;padding:18px 20px;margin-bottom:16px}
+.line{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:14.5px}
+.line.tot{border-top:1px solid #ececec;margin-top:8px;padding-top:12px;font-weight:700;font-size:16px}
 .line.neg{color:#15803d}
-.cl{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid #eef0f2}
+.cl{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid #f2f2f2}
 .cl:last-child{border-bottom:0}
-.cl .th{width:58px;height:58px;border-radius:8px;background:#f0f1f3;display:flex;align-items:center;justify-content:center;font-size:28px;overflow:hidden;flex:0 0 58px}
+.cl .th{width:56px;height:56px;border-radius:8px;background:#f6f6f6;display:flex;align-items:center;justify-content:center;font-size:28px;overflow:hidden;flex:0 0 56px}
 .cl .th img{width:100%;height:100%;object-fit:cover}
 .cl .nm{flex:1;font-size:14.5px}
-.cl .nm small{display:block;color:#6b7280;font-size:12.5px;margin-top:2px}
-.qty{display:flex;align-items:center;border:1px solid #cfd3d8;border-radius:8px;overflow:hidden}
+.cl .nm small{display:block;color:#777;font-size:12.5px;margin-top:2px}
+.qty{display:flex;align-items:center;border:1px solid #ddd;border-radius:8px;overflow:hidden}
 .qty button{background:#fff;border:0;width:30px;height:30px;font-size:16px;cursor:pointer}
 .qty span{min-width:26px;text-align:center;font-weight:600}
-.link{background:none;border:0;color:var(--brand);text-decoration:underline;cursor:pointer;font-size:13.5px;padding:0}
-.chk{display:flex;gap:11px;align-items:flex-start;padding:11px 0;margin-top:6px;font-size:14.5px;cursor:pointer;line-height:1.4}
-.chk input{transform:scale(1.2);margin-top:3px;accent-color:var(--brand)}
-.chk small{display:block;color:#6b7280;font-size:12.5px}
-.fixed{display:flex;justify-content:space-between;background:#f6f7f8;border-radius:8px;padding:11px 13px;font-size:14.5px}
-.bk{background:#f6f7f8;border-radius:8px;padding:10px 13px;font-size:13px;color:#4b5058;line-height:1.5;margin-top:6px}
-.empty{color:#6b7280;padding:18px 0}
-.ok{background:#ecfdf3;border:1px solid #a7e3bf;color:#14532d;border-radius:12px;padding:20px 22px}
-.ftr{border-top:1px solid #e3e5e8;color:#8a8f98;font-size:12.5px;text-align:center;padding:22px}
+.link{background:none;border:0;color:#111;text-decoration:underline;cursor:pointer;font-size:13.5px;padding:0}
+.chk{display:flex;gap:11px;align-items:flex-start;padding:10px 0;margin-top:6px;font-size:14.5px;cursor:pointer;line-height:1.4}
+.chk input{transform:scale(1.15);margin-top:3px;accent-color:#111}
+.fixed{display:flex;justify-content:space-between;background:#f7f7f7;border-radius:8px;padding:11px 13px;font-size:14.5px}
+.bk{background:#f7f7f7;border-radius:8px;padding:10px 13px;font-size:13px;color:#555;line-height:1.5;margin-top:6px}
+.empty{color:#777;padding:18px 0}
+.ok{border:1px solid #ececec;border-radius:10px;padding:22px 24px}
+.ftr{color:#aaa;font-size:12.5px;text-align:center;padding:30px}
 
 /* ---------- ShopSafe warning tool (separate look from the shop) ---------- */
 #sg-bar{position:sticky;top:0;z-index:50;background:#fff8e1;border-bottom:2px solid #f2b544;font-size:13px;color:#3b2a05}
-#sg-bar .in{max-width:1080px;margin:0 auto;padding:7px 24px;display:flex;align-items:center;gap:10px}
+#sg-bar .in{max-width:1000px;margin:0 auto;padding:7px 24px;display:flex;align-items:center;gap:10px}
 #sg-bar .sh{background:#f2b544;color:#3b2a05;border-radius:6px;padding:2px 8px;font-weight:800;font-size:12px}
 #sg-bar.off{background:#f3f4f6;border-color:#d1d5db;color:#4b5563}
 #sg-bar.off .sh{background:#d1d5db}
@@ -186,10 +180,8 @@ function stepsBar() {
 
 function render() {
   const n = count();
-  let h = `<div class="hdr"><div class="in"><div class="logo">PartyBox<small>Everything for your party</small></div>
-    <div class="search">Search party supplies…</div>
-    <button class="cartbtn" onclick="go('cart')">🛒 Cart (${n})</button></div></div>
-    <div class="subnav"><div class="in"><span>Birthday</span><span>Balloons</span><span>Tableware</span><span>Banners</span><span>Free returns on unopened items</span></div></div><div class="main">`;
+  let h = `<div class="hdr"><div class="in"><div class="logo">PartyBox</div>
+    <button class="cartbtn" onclick="go('cart')">Cart (${n})</button></div></div><div class="main">`;
 
   if (S.step === 'shop') {
     const card = (k, extra) => `<div class="card"><div class="pic">${img(k)}</div><div class="bd">
@@ -263,7 +255,7 @@ function render() {
       ${R.survey ? '<p style="margin:10px 0 0">Your feedback has been sent. You can close this page.</p>' : ''}</div>`;
   }
 
-  h += `</div><div class="ftr">PartyBox · Help · Returns · Privacy</div><div id="rp"></div><pre id="results"></pre>`;
+  h += `</div><div class="ftr">PartyBox</div><div id="rp"></div><pre id="results"></pre>`;
   let app = $('#app'); app.innerHTML = h;
   SG.refresh();
 }
