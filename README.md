@@ -1,58 +1,42 @@
-# Clan HQ: setup
+# Clan HQ
 
-Monitoring and reports for the Avengers clans: members, joins and leaves, activity, war and CWL performance, raid weekends and monthly reports.
-It runs like Builder Board: GitHub + Cloudflare Pages + a D1 database, with username and password login.
+Monitoring for the Avengers clans: who's active, who still has to attack, CWL bonus picks, raids, clan games, ranked sign-ups, and who needs a word.
+Cloudflare Pages + a D1 database + the official Clash API (through RoyaleAPI's proxy, same key as Builder Board).
 
-## Step 1: Put it on GitHub
-1. On **github.com**, click **+** → **New repository**. Name it `clan-hq`, choose **Private**, and don't add a README. Click **Create repository**.
-2. Unzip `clan-hq.zip` somewhere on your computer, open a terminal in that folder, and run:
-   ```
-   git init
-   git add .
-   git commit -m "Clan HQ"
-   git branch -M main
-   git remote add origin https://github.com/Prerit-CS50/clan-hq.git
-   git push -u origin main
-   ```
+**Live:** https://partybox-e35.pages.dev, hosted for now in the `partybox-store` repo.
 
-## Step 2: Create the database
-1. In Cloudflare, open **Storage & Databases → D1 SQL Database** → **Create**.
-2. Name it `clan-hq` → **Create**.
-   - The tables create themselves the first time the app runs, so there's nothing to paste.
+## Screens
+- **Live:** for each clan, the war or CWL round with who still has attacks, the raid weekend with who hasn't finished, and clan games with who's under target. Copy buttons give you the name lists for Discord.
+- **Roster:** every member, viewed through lenses (Overview, Activity, War, Donations, Raids, Games, Heroes, Ranked).
+  - Filters for Town Hall, role, war opt-in, league and status (needs a word, watch, new, idle, strikes, left).
+  - Search also finds people who left.
+  - Download the roster as a CSV.
+- **War:** the war log, a CWL grid per season (stars for each round, for bonus picks), and player stats (3★ rate against the same Town Hall or higher, missed hits, hitting up or down).
+- **Review:** players who need a word (by your rules), players to keep an eye on, new members, players ready for Elder, and strikes and notes from any leader.
+- **Player:** heroes against the max for their Town Hall, war hits, raids, clan games, the activity grid, league and sign-up status, notes and strikes, history, and an "open in game" button.
 
-## Step 3: Create the website
-1. **Workers & Pages** → **Create** → **Pages** tab → **Connect to Git**.
-2. Pick `clan-hq` → **Begin setup**.
-3. Use these settings:
-   - **Framework preset:** None
-   - **Build command:** leave empty
-   - **Build output directory:** `public`
-4. Click **Save and Deploy**.
+## Setup (one time)
+1. **Database:** in Cloudflare, go to **Storage & Databases → D1 SQL Database → Create**. Name it `clan-hq`.
+2. **Folder:** open **Workers & Pages → partybox → Settings → Build** and set **Build output directory** to `public`.
+3. **Binding:** go to **Settings → Bindings → Add → D1 database**. Variable name `DB`, database `clan-hq`.
+4. **Secrets:** go to **Settings → Variables and Secrets**. Add each of these as a **Secret**:
+   - `COC_API_KEY`: the same key as Builder Board
+   - `SIGNUP_CODE`: an invite code for leaders. You need this, because the site is public.
+   - `ADMIN_KEY`: a long private key, used for password resets at `/admin.html`
+5. **Redeploy:** go to **Deployments → latest → Retry deployment**.
+6. **First data:** open the site, sign up with your invite code, and tap **Collect now** (or the refresh button).
 
-## Step 4: Connect the database and add your secrets
-In the new Pages project, open **Settings**.
-1. **Bindings** → **Add** → **D1 database**. Variable name: `DB`. Database: `clan-hq`. Save.
-2. **Variables and Secrets** → **Add**. Make each one a **Secret**:
-   - `COC_API_KEY`: the same Clash API key Builder Board uses.
-   - `SIGNUP_CODE`: an invite code you make up, for the other leaders.
-   - `ADMIN_KEY`: a long private key for resetting passwords at `/admin.html`.
-3. **Deployments** → latest → **Retry deployment**.
+The tables create themselves, so there's nothing to paste.
 
-## Step 5: Sign up and start collecting
-1. Open `partybox-e35.pages.dev`. Tap **Sign up** and use your invite code.
-2. Tap the refresh button at the top. This collects the first data.
-   - Avengers, Mini Avengers and Camp Avengers are already set up. To add Avengers 2 for CWL, open the settings circle, then **Clans → Add**.
-3. From then on, GitHub collects data every 30 minutes by itself, using `.github/workflows/collect.yml`.
-   - If Cloudflare gave your site a different address than `partybox-e35.pages.dev`, change it in that file.
-
-Send the other leaders the link and the invite code. Everyone sees the same data.
+GitHub collects data every 15 minutes using `.github/workflows/collect.yml`. Public repos get these minutes free. If the site moves to another address, change it in that file.
 
 ## Good to know
-- History starts on the day you set this up. The Clash API can't fill in anything from before then.
-- "Last seen" is worked out from changes in donations, attacks, war hits, raids and achievements. The API has no real last-online time.
-- War details need each clan's war log set to **public**.
-- Turning a clan off in Settings pauses it. Removing a clan keeps its history.
+- **History** starts when collecting starts. The Clash API can't fill in anything from before.
+- **Last seen** is worked out from changes in donations, attacks, war hits, raids and achievements, because the API has no real last-online time.
+- **Clan games** points come from the "Games Champion" achievement (its value now, minus its value just before the games started).
+- **Ranked sign-up** warnings follow Supercell's rule: after 4 weeks without signing up, a player drops a league.
+- **War details** need each clan's war log set to public.
+- **Rules** for the Review screen are under **Review → Edit**, and every leader shares them.
 
-## Updating later
-Edit the files in your local folder, then run `git add .`, `git commit -m "…"` and `git push`. Cloudflare redeploys by itself.
-If you change anything in `src/`, run `python3 build.py` first. It rebuilds `public/index.html`.
+## Changing the code
+The source lives in `src/` (`src/js/*.js`, `app.css`, `core.css`, `host.js`). After editing, run `python3 build.py`, which rebuilds `public/index.html`. Then commit and push. The server code is in `functions/api/[[path]].js` and `lib/collect.js`.

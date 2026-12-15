@@ -5,7 +5,7 @@
 //   ADMIN_KEY    optional. If set, /admin.html can reset a forgotten password using this key.
 //   MAX_USERS    optional. Most accounts allowed (default 10).
 
-import { ensureTables, cronRun, lookupClan, normTag } from "../../lib/collect.js";
+import { ensureTables, cronRun, lookupClan, normTag, getRules, DEFAULT_RULES } from "../../lib/collect.js";
 
 const SESSION_DAYS = 60;
 const PBKDF2_ITER = 100000; // Cloudflare's maximum
@@ -167,28 +167,42 @@ export async function onRequest(context) {
     }
 
 
-    // Everything the home screens need: clans (with live war/raid), members, recent movement.
+    // Everything the screens need: clans (with live war/raid), members, movement, notes, clan games, rules.
     if (route === "state" && method === "GET") {
       const now = Date.now(), DB = env.DB;
-      const [clans, members, events, act, meta] = await Promise.all([
+      const [clans, members, events, act, meta, ranks, notes, games, seasons, donPrev, rules] = await Promise.all([
         all(DB.prepare("SELECT tag, name, badge, sort, active, polled, info FROM clans ORDER BY sort, added")),
-        all(DB.prepare("SELECT * FROM members WHERE clan IS NOT NULL OR left_at > ?").bind(now - 120 * DAY)),
-        all(DB.prepare("SELECT at, clan, tag, name, kind, info FROM events WHERE at > ? ORDER BY at DESC LIMIT 1500").bind(now - 120 * DAY)),
+        all(DB.prepare("SELECT tag, name, clan, role, th, exp, trophies, league, tier, don, rcv, war_pref, heroes, war_stars, attack_wins, cap, rk_signed, rk_prev, first_seen, joined, left_at, last_active, detail_at FROM members WHERE clan IS NOT NULL OR left_at > ?").bind(now - 120 * DAY)),
+        all(DB.prepare("SELECT at, clan, tag, name, kind, info FROM events WHERE at > ? ORDER BY at DESC LIMIT 2000").bind(now - 120 * DAY)),
         all(DB.prepare("SELECT tag, COUNT(*) AS n FROM activity WHERE day >= ? GROUP BY tag").bind(new Date(now - 30 * DAY).toISOString().slice(0, 10))),
         DB.prepare("SELECT v FROM meta WHERE k = 'cron_at'").first(),
+        DB.prepare("SELECT v FROM meta WHERE k = 'ranks'").first(),
+        all(DB.prepare("SELECT id, tag, at, author, kind, text FROM notes WHERE at > ? ORDER BY at DESC LIMIT 600").bind(now - 365 * DAY)),
+        all(DB.prepare("SELECT season, tag, clan, name, pts, exact FROM games WHERE season IN (SELECT DISTINCT season FROM games ORDER BY season DESC LIMIT 3)")),
+        all(DB.prepare("SELECT DISTINCT clan, season FROM wars WHERE kind = 'cwl' AND season IS NOT NULL ORDER BY season DESC LIMIT 60")),
+        all(DB.prepare("SELECT season, tag, don, rcv FROM don_seasons WHERE season = (SELECT MAX(season) FROM don_seasons)")),
+        getRules(DB),
       ]);
       const days = Object.fromEntries(act.map((r) => [r.tag, r.n]));
       return json({
         now, cronAt: meta ? +meta.v : null, hasKey: !!env.COC_API_KEY,
         clans: clans.map((c) => ({ ...c, info: parse(c.info) })),
         members: members.map((m) => ({ ...m, heroes: parse(m.heroes) || [], days30: days[m.tag] || 0 })),
-        events,
+        events, notes, games, rules, defaults: DEFAULT_RULES,
+        ranks: (parse(ranks && ranks.v) || {}).clans || {},
+        cwlSeasons: seasons,
+        donPrev,
       });
     }
-    // Wars that ended after ?since (and any still running), with every member and hit.
+    // Wars that ended after ?since (and any still running), or one CWL season (?season=2026-12), with every member and hit.
+    // Rows point at their war by index to keep this small.
     if (route === "wars" && method === "GET") {
-      const since = +q.get("since") || Date.now() - 30 * DAY, DB = env.DB;
-      const wars = await all(DB.prepare("SELECT * FROM wars WHERE end >= ? OR state != 'warEnded' ORDER BY prep DESC").bind(since));
+      const DB = env.DB, season = q.get("season");
+      const since = +q.get("since") || Date.now() - 30 * DAY;
+      const wars = season
+        ? await all(DB.prepare("SELECT * FROM wars WHERE kind = 'cwl' AND season = ? ORDER BY prep DESC").bind(season))
+        : await all(DB.prepare("SELECT * FROM wars WHERE end >= ? OR state != 'warEnded' ORDER BY prep DESC").bind(since));
+      const idx = Object.fromEntries(wars.map((w, i) => [w.id, i]));
       const ids = wars.map((w) => w.id);
       const members = [], hits = [];
       for (let i = 0; i < ids.length; i += 50) {
@@ -196,13 +210,13 @@ export async function onRequest(context) {
         members.push(...await all(DB.prepare(`SELECT war_id, tag, name, th, pos, used, allowed FROM war_members WHERE war_id IN (${ph})`).bind(...part)));
         hits.push(...await all(DB.prepare(`SELECT war_id, tag, ord, def_th, def_pos, stars, pct, fresh, new_stars FROM war_hits WHERE war_id IN (${ph})`).bind(...part)));
       }
-      return json({ since, wars, members: members.map((m) => [m.war_id, m.tag, m.name, m.th, m.pos, m.used, m.allowed]),
-        hits: hits.map((h) => [h.war_id, h.tag, h.ord, h.def_th, h.def_pos, h.stars, h.pct, h.fresh, h.new_stars]) });
+      return json({ since, season, wars, members: members.map((m) => [idx[m.war_id], m.tag, m.name, m.th, m.pos, m.used, m.allowed]),
+        hits: hits.map((h) => [idx[h.war_id], h.tag, h.ord, h.def_th, h.def_pos, h.stars, Math.round(h.pct), h.fresh, h.new_stars]) });
     }
     // Raid weekends that started after ?since, with every member.
     if (route === "raids" && method === "GET") {
       const since = +q.get("since") || Date.now() - 30 * DAY, DB = env.DB;
-      const raids = await all(DB.prepare("SELECT * FROM raids WHERE start >= ? ORDER BY start DESC").bind(since));
+      const raids = await all(DB.prepare("SELECT clan, start, end, state, loot, attacks, districts, raids_done, off_reward, def_reward FROM raids WHERE start >= ? ORDER BY start DESC").bind(since));
       const members = await all(DB.prepare("SELECT clan, start, tag, name, attacks, lim, looted FROM raid_members WHERE start >= ?").bind(since));
       return json({ since, raids, members: members.map((m) => [m.clan, m.start, m.tag, m.name, m.attacks, m.lim, m.looted]) });
     }
@@ -212,14 +226,39 @@ export async function onRequest(context) {
       const tag = "#" + t, DB = env.DB;
       const m = await DB.prepare("SELECT * FROM members WHERE tag = ?").bind(tag).first();
       if (!m) return fail(404, "Not found.");
-      const [hits, wm, raids, events, days] = await Promise.all([
+      const [hits, wm, raids, events, days, notes, games, dons] = await Promise.all([
         all(DB.prepare("SELECT h.war_id, h.ord, h.def_th, h.def_pos, h.stars, h.pct, h.fresh, h.new_stars FROM war_hits h WHERE h.tag = ?").bind(tag)),
-        all(DB.prepare("SELECT w.id, w.clan, w.kind, w.round, w.state, w.end, w.opp_name, w.result, w.stars, w.opp_stars, wm.th, wm.pos, wm.used, wm.allowed FROM war_members wm JOIN wars w ON w.id = wm.war_id WHERE wm.tag = ? ORDER BY w.prep DESC LIMIT 120").bind(tag)),
+        all(DB.prepare("SELECT w.id, w.clan, w.kind, w.round, w.season, w.state, w.end, w.opp_name, w.result, w.stars, w.opp_stars, wm.th, wm.pos, wm.used, wm.allowed FROM war_members wm JOIN wars w ON w.id = wm.war_id WHERE wm.tag = ? ORDER BY w.prep DESC LIMIT 120").bind(tag)),
         all(DB.prepare("SELECT clan, start, attacks, lim, looted FROM raid_members WHERE tag = ? ORDER BY start DESC LIMIT 60").bind(tag)),
         all(DB.prepare("SELECT at, clan, kind, info, name FROM events WHERE tag = ? ORDER BY at DESC LIMIT 100").bind(tag)),
         all(DB.prepare("SELECT day FROM activity WHERE tag = ? AND day >= ? ORDER BY day").bind(tag, new Date(Date.now() - 91 * DAY).toISOString().slice(0, 10))),
+        all(DB.prepare("SELECT id, at, author, kind, text FROM notes WHERE tag = ? ORDER BY at DESC LIMIT 100").bind(tag)),
+        all(DB.prepare("SELECT season, pts, exact FROM games WHERE tag = ? ORDER BY season DESC LIMIT 12").bind(tag)),
+        all(DB.prepare("SELECT season, don, rcv FROM don_seasons WHERE tag = ? ORDER BY season DESC LIMIT 12").bind(tag)),
       ]);
-      return json({ member: { ...m, heroes: parse(m.heroes) || [] }, wars: wm, hits, raids, events, days: days.map((d) => d.day) });
+      return json({ member: { ...m, heroes: parse(m.heroes) || [] }, wars: wm, hits, raids, events, days: days.map((d) => d.day), notes, games, dons });
+    }
+    // Strikes and notes about a player, written by any leader.
+    if (route === "notes/add" && method === "POST") {
+      const { tag, kind, text } = await readBody(request);
+      const t = normTag(tag); if (!t) return fail(400, "That isn't a player tag.");
+      if (kind !== "strike" && kind !== "note") return fail(400, "Bad kind.");
+      const txt = String(text || "").trim().slice(0, 300);
+      if (kind === "note" && !txt) return fail(400, "Write the note first.");
+      const r = await env.DB.prepare("INSERT INTO notes (tag, at, author, kind, text) VALUES (?, ?, ?, ?, ?)").bind("#" + t, Date.now(), user.username, kind, txt).run();
+      return json({ ok: true, id: r.meta && r.meta.last_row_id });
+    }
+    if (route === "notes/delete" && method === "POST") {
+      const { id } = await readBody(request);
+      await env.DB.prepare("DELETE FROM notes WHERE id = ?").bind(+id || 0).run();
+      return json({ ok: true });
+    }
+    // Clan rules used for the Review flags (shared by every leader).
+    if (route === "rules" && method === "POST") {
+      const body = await readBody(request), r = {};
+      for (const [k, d] of Object.entries(DEFAULT_RULES)) { const v = Number(body[k]); r[k] = Number.isFinite(v) && v >= 0 && v <= 100000 ? v : d; }
+      await env.DB.prepare("INSERT OR REPLACE INTO meta (k, v) VALUES ('rules', ?)").bind(JSON.stringify(r)).run();
+      return json({ ok: true, rules: r });
     }
     // Refresh now (instead of waiting for the next 15-minute run).
     if (route === "refresh" && method === "POST") {

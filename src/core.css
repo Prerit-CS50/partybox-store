@@ -1,0 +1,169 @@
+/* Core styles kept from Builder Board: palette, themes, sheets, switches, skeletons. */
+
+/* Layout: summary strip (needs attention, finishing next) above one card per account; timers tick in place. */
+:root {
+  --bg: #eef0f4;
+  --surface: #ffffff;
+  --on-accent: #ffffff;
+  --sunk: #e3e6ee;
+  --fg: #1c2030;
+  --muted: #5f6680;
+  --line: #d3d7e2;
+  --accent: #6b34d9;       /* elixir */
+  --accent-soft: #ece4fd;
+  --idle: #b45309;          /* attention */
+  --idle-soft: #fdf0dc;
+  --ok: #18794e;
+  --ok-soft: #e1f4ea;
+  --gold: #a87400;
+  --bad: #c2362b;
+  --bad-soft: #fde4e1;
+  --f-display: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --f-body: "Rubik", system-ui, -apple-system, sans-serif;
+  /* Type scale: every font size in the app uses one of these */
+  --fs-2xs: 11px; --fs-xs: 12px; --fs-sm: 13px; --fs-base: 14px; --fs-md: 16px; --fs-lg: 18px; --fs-xl: 22px; --fs-2xl: 28px; --fs-3xl: 34px;
+  --f-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12141c; --surface: #1b1e29; --sunk: #242837; --fg: #e8eaf2; --muted: #9aa1ba; --line: #2e3344;
+  --accent: #a685ff; --accent-soft: #2b2347; --idle: #f5a524; --idle-soft: #3a2a10; --ok: #4fd18b; --ok-soft: #12301f; --gold: #e2b23c; --bad: #ff7a6b; --bad-soft: #3d1714;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12141c; --surface: #1b1e29; --sunk: #242837; --fg: #e8eaf2; --muted: #9aa1ba; --line: #2e3344;
+  --accent: #a685ff; --accent-soft: #2b2347; --idle: #f5a524; --idle-soft: #3a2a10; --ok: #4fd18b; --ok-soft: #12301f; --gold: #e2b23c; --bad: #ff7a6b; --bad-soft: #3d1714;
+  color-scheme: dark }
+
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: var(--fs-base); line-height: 1.45; }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 20px calc(130px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 20px; }
+h1, h2, h3 { font-family: var(--f-body); font-weight: 700; letter-spacing: -.01em; margin: 0; text-wrap: balance; }
+h1 { font-size: var(--fs-2xl); }
+h2 { font-size: var(--fs-lg); }
+.sub { color: var(--muted); margin: 4px 0 0; }
+.mono, .t { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.label { font-size: var(--fs-2xs); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); padding: 8px 14px; font-weight: 500; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button.danger { color: var(--idle); }
+button.link { border: 0; background: none; padding: 4px 0; color: var(--accent); }
+textarea { width: 100%; box-sizing: border-box; min-height: 110px; border-radius: 10px; border: 1px solid var(--line); background: var(--sunk); padding: 10px; font-family: var(--f-mono); font-size: var(--fs-xs); resize: vertical; }
+input[type=text], input[type=number] { border-radius: 8px; border: 1px solid var(--line); background: var(--sunk); padding: 7px 10px; min-width: 0; }
+.msg { font-size: var(--fs-base); }
+.msg.err { color: var(--idle); }
+.msg.ok { color: var(--ok); }
+/* Picker sheet */
+.scrim { position: fixed; inset: 0; background: rgba(10, 12, 20, .45); z-index: 20; }
+.sheet { position: fixed; z-index: 21; left: 0; right: 0; bottom: 0; max-height: 86vh; display: grid; grid-template-rows: auto auto 1fr;
+  background: var(--surface); border-radius: 18px 18px 0 0; border: 1px solid var(--line); border-bottom: 0;
+  padding-bottom: env(safe-area-inset-bottom, 0px); max-width: 720px; margin: 0 auto; }
+.sheet .sh { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); }
+.sheet .search { padding: 0 max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); }
+.sheet .search input { width: 100%; box-sizing: border-box; }
+.sheet .list { overflow-y: auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 16px max(16px, env(safe-area-inset-left, 0px)); -webkit-overflow-scrolling: touch; }
+.sheet .grp { position: sticky; top: 0; background: var(--surface); padding: 10px 0 4px; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: var(--fs-base); z-index: 30; max-width: calc(100% - 32px); }
+.seg { display: inline-flex; background: var(--sunk); border-radius: 10px; padding: 3px; gap: 2px; }
+.seg button { border: 0; background: none; padding: 6px 12px; border-radius: 8px; font-size: var(--fs-base); color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.toast { bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+.seg.small button { padding: 4px 10px; font-size: var(--fs-sm); }
+.menusheet .sh { align-items: center; }
+.menusheet .list { display: grid; gap: 16px; padding-bottom: 20px; }
+.msec { display: grid; gap: 10px; }
+.msec h3 { font-family: var(--f-display); font-weight: 400; font-size: var(--fs-lg); margin: 0; }
+.msec label { display: grid; gap: 4px; font-size: var(--fs-sm); }
+.msec + .msec { border-top: 1px solid var(--line); padding-top: 14px; }
+/* ---- Themes (skins). Elixir is the base palette above. Solid surfaces only, no blur. ---- */
+/* Gold: warm gold accent, warm greys. "Free" amber shifts to orange so it stays distinct from the gold accent. */
+:root[data-skin="gold"] {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #ebe6dc; --line: #ddd5c4; --fg: #231e15; --muted: #6d6452;
+  --accent: #946500; --accent-soft: #f6ebcf; --on-accent: #ffffff; --idle: #c2410c; --idle-soft: #fde5d6; --gold: #946500;
+}
+/* Frost: light, but no white anywhere. Icy blue base, frosted-blue cards, deep ice accent. */
+:root[data-skin="frost"] {
+  --bg: #d6e6f4; --surface: #e8f1f9; --sunk: #c9dcee; --line: #b3cbe2; --fg: #10233a; --muted: #46607c;
+  --accent: #1c64a8; --accent-soft: #cfe2f6; --on-accent: #eef6fd;
+  --idle-soft: #f6e6cc; --ok-soft: #d3ecdf; --bad-soft: #f5dcd9;
+}
+/* Jungle: light, leafy greens. Green is the accent here, so "Up next" moves to blue and pets to earthy brown to stay distinct. */
+:root[data-skin="jungle"] {
+  --bg: #e9f0e1; --surface: #ffffff; --sunk: #dde8d2; --line: #c8d8b9; --fg: #18240f; --muted: #536348;
+  --accent: #2d6a1f; --accent-soft: #dcecd0; --on-accent: #ffffff;
+  --ok: #1d6aa0; --ok-soft: #dbe9f5; --c-p: #8a6230; --c-l: #0f8a86;
+}
+/* Midnight (Dark Elixir): dark only. Layered deep-indigo surfaces instead of pure black, hairline borders
+   instead of heavy shadows, softened violet + amber so nothing glares. */
+:root[data-skin="delixir"] {
+  --bg: #0e0c16; --surface: #1c1929; --sunk: #242036; --line: #2f2944; --fg: #ebe8f5; --muted: #a29bb8;
+  --accent: #b59bff; --accent-soft: #2c2550; --on-accent: #160e30;
+  --idle: #f2b350; --idle-soft: #3a2d16; --ok: #5cd39c; --ok-soft: #173326; --bad: #ff8577; --bad-soft: #3d1b1a; --gold: #e9c15a;
+  --c-l: #4fd2c6; --c-p: #6fd68a; --band: rgba(181,155,255,.04); --night: rgba(0,0,0,.3); color-scheme: dark;
+}
+:root[data-skin="delixir"] .menusheet { background: #1f1b2e; border-top: 1px solid var(--line); box-shadow: 0 -12px 32px rgba(0,0,0,.4); }
+:root[data-skin="delixir"] .scrim { background: rgba(5,4,10,.6); }
+.swatches { display: flex; gap: 14px; flex-wrap: wrap; }
+.swatch { display: grid; justify-items: center; gap: 6px; border: 0; background: none; padding: 0; font-size: var(--fs-xs); color: var(--muted); }
+.swatch .sw { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 0 0 1px var(--line); }
+.swatch .sw i { width: 22px; height: 22px; border-radius: 50%; display: block; }
+.swatch[aria-pressed="true"] { color: var(--fg); font-weight: 600; }
+.swatch[aria-pressed="true"] .sw { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+.swatch:focus-visible { outline: none; }
+.swatch:focus-visible .sw { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+.seg button { white-space: nowrap; }
+.swatch .sw svg { width: 28px; height: 28px; display: block; }
+.msec select { width: 100%; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--sunk); padding: 0 12px; font: inherit; font-size: var(--fs-md); color: var(--fg); }
+.msec .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.gi { width: 18px; height: 18px; object-fit: contain; vertical-align: -4px; flex: none; }
+.gi.big { width: 64px; height: 64px; }
+.gi.tro { width: 14px; height: 14px; vertical-align: -2px; margin-right: 2px; }
+.sk { display: block; flex: none; border-radius: 6px; max-width: 100%;
+  background: linear-gradient(90deg, var(--sunk) 25%, color-mix(in srgb, var(--sunk) 55%, var(--surface)) 45%, var(--sunk) 65%); background-size: 300% 100%;
+  animation: skshine 1.3s ease-in-out infinite; }
+@keyframes skshine { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
+/* Neon: charcoal + neon cyan */
+:root[data-skin="neon"] {
+  --bg: #121417; --surface: #1b1e23; --sunk: #24282f; --line: #323741; --fg: #e8f1f4; --muted: #8f9aa6;
+  --accent: #22e3ff; --accent-soft: #0f3640; --on-accent: #061a1f;
+  --idle: #ffb547; --idle-soft: #3a2c14; --ok: #3ee6a0; --ok-soft: #0f3326; --bad: #ff5d73; --bad-soft: #3d1820; --gold: #ffd25c;
+  --c-l: #22e3ff; --c-p: #3ee6a0; --band: rgba(34,227,255,.04); --night: rgba(0,0,0,.35); color-scheme: dark;
+}
+:root[data-skin="neon"] .menusheet { background: #1b1e23; border-top: 1px solid var(--line); box-shadow: 0 -12px 32px rgba(0,0,0,.45); }
+:root[data-skin="neon"] .scrim { background: rgba(4,6,8,.62); }
+/* Charcoal: minimalist dark, neutral accent, no glow */
+:root[data-skin="charcoal"] {
+  --bg: #18191b; --surface: #222326; --sunk: #2b2d31; --line: #36383d; --fg: #ececee; --muted: #9a9ca3;
+  --accent: #d7d9dd; --accent-soft: #34363b; --on-accent: #18191b;
+  --idle: #e0a458; --idle-soft: #3a2f22; --ok: #7fcf9f; --ok-soft: #22332a; --bad: #e57373; --bad-soft: #3a2324; --gold: #d9b45a;
+  --c-l: #9fb8d0; --c-p: #9fd0b0; --band: rgba(255,255,255,.025); --night: rgba(0,0,0,.3); color-scheme: dark;
+}
+:root[data-skin="charcoal"] .menusheet { background: #222326; border-top: 1px solid var(--line); box-shadow: 0 -10px 28px rgba(0,0,0,.4); }
+:root[data-skin="charcoal"] .scrim { background: rgba(0,0,0,.55); }
+.swatch { max-width: 84px; text-align: center; line-height: 1.2; white-space: normal; }
+/* Theme background art: one still photo per theme, softly blended */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: none no-repeat center / cover; }
+:root[data-skin="frost"] body::before { background-image: url("assets/bg/frost.webp"); background-position: center 35%; opacity: .2; }
+:root:not([data-skin]) body::before { background-image: url("assets/bg/amethyst.webp"); opacity: .15; filter: brightness(1.35) saturate(1.15); }
+:root[data-skin="delixir"] body::before { background-image: url("assets/bg/city.webp"); background-position: center; opacity: .4; }
+:root[data-skin="neon"] body::before { background-image: url("assets/bg/neon.webp"); background-position: center; opacity: .34; }
+:root[data-skin="charcoal"] body::before { background-image: url("assets/bg/charcoal.webp"); opacity: .17; }
+@media (max-aspect-ratio: 1/1) {
+  :root[data-skin="frost"] body::before { background-image: url("assets/bg/frost-p.webp"); }
+  :root:not([data-skin]) body::before { background-image: url("assets/bg/amethyst-p.webp"); }
+  :root[data-skin="delixir"] body::before { background-image: url("assets/bg/city-p.webp"); }
+  :root[data-skin="neon"] body::before { background-image: url("assets/bg/neon-p.webp"); }
+  :root[data-skin="charcoal"] body::before { background-image: url("assets/bg/charcoal-p.webp"); }
+}
+
+/* Settings switches */
+.msec .tgl { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; font-size: var(--fs-base); font-weight: 600; cursor: pointer; max-width: 420px; }
+.tgl input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.tgl i { position: relative; flex: none; width: 42px; height: 24px; border-radius: 12px; background: var(--line); transition: background .2s; }
+.tgl i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .2s; }
+.tgl input:checked + i { background: var(--accent); }
+.tgl input:checked + i::after { transform: translateX(18px); }
+.tgl input:focus-visible + i { outline: 2px solid var(--accent); outline-offset: 2px; }
+:root[data-nobg] body::before { display: none; }

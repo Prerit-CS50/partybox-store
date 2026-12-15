@@ -1,10 +1,10 @@
--- Clan HQ tables. The app also creates these by itself on first use, so running this is optional.
+-- Clan HQ tables. The app creates (and updates) these by itself on first use, so running this is optional.
 CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, username TEXT NOT NULL UNIQUE COLLATE NOCASE, pw_hash TEXT NOT NULL, pw_salt TEXT NOT NULL, fails INTEGER NOT NULL DEFAULT 0, locked_until INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, user_id TEXT NOT NULL, expires INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS sessions_user ON sessions(user_id);
 CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);
 CREATE TABLE IF NOT EXISTS clans (tag TEXT PRIMARY KEY, name TEXT, badge TEXT, sort INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1, added INTEGER, polled INTEGER, info TEXT);
-CREATE TABLE IF NOT EXISTS members (tag TEXT PRIMARY KEY, name TEXT, clan TEXT, role TEXT, th INTEGER, exp INTEGER, trophies INTEGER, bb INTEGER, league TEXT, league_id INTEGER, don INTEGER, rcv INTEGER, war_pref TEXT, heroes TEXT, war_stars INTEGER, attack_wins INTEGER, ach INTEGER, cap INTEGER, first_seen INTEGER, joined INTEGER, left_at INTEGER, last_active INTEGER, detail_at INTEGER, updated INTEGER);
+CREATE TABLE IF NOT EXISTS members (tag TEXT PRIMARY KEY, name TEXT, clan TEXT, role TEXT, th INTEGER, exp INTEGER, trophies INTEGER, bb INTEGER, league TEXT, league_id INTEGER, tier INTEGER, don INTEGER, rcv INTEGER, war_pref TEXT, heroes TEXT, war_stars INTEGER, attack_wins INTEGER, ach INTEGER, cap INTEGER, cg INTEGER, cg_at INTEGER, rk_signed INTEGER, rk_prev INTEGER, first_seen INTEGER, joined INTEGER, left_at INTEGER, last_active INTEGER, detail_at INTEGER, updated INTEGER);
 CREATE INDEX IF NOT EXISTS members_clan ON members(clan);
 CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, clan TEXT, tag TEXT, name TEXT, kind TEXT NOT NULL, info TEXT);
 CREATE INDEX IF NOT EXISTS events_at ON events(at);
@@ -20,3 +20,7 @@ CREATE TABLE IF NOT EXISTS cwl_tags (war_tag TEXT PRIMARY KEY, season TEXT, clan
 CREATE TABLE IF NOT EXISTS raids (clan TEXT NOT NULL, start INTEGER NOT NULL, end INTEGER, state TEXT, loot INTEGER, attacks INTEGER, districts INTEGER, raids_done INTEGER, off_reward INTEGER, def_reward INTEGER, updated INTEGER, PRIMARY KEY (clan, start));
 CREATE TABLE IF NOT EXISTS raid_members (clan TEXT NOT NULL, start INTEGER NOT NULL, tag TEXT NOT NULL, name TEXT, attacks INTEGER, lim INTEGER, looted INTEGER, PRIMARY KEY (clan, start, tag));
 CREATE INDEX IF NOT EXISTS raid_members_tag ON raid_members(tag);
+CREATE TABLE IF NOT EXISTS games (season TEXT NOT NULL, tag TEXT NOT NULL, clan TEXT, name TEXT, base INTEGER, pts INTEGER, exact INTEGER, updated INTEGER, PRIMARY KEY (season, tag));
+CREATE TABLE IF NOT EXISTS notes (id INTEGER PRIMARY KEY AUTOINCREMENT, tag TEXT NOT NULL, at INTEGER NOT NULL, author TEXT, kind TEXT NOT NULL, text TEXT);
+CREATE INDEX IF NOT EXISTS notes_tag ON notes(tag);
+CREATE TABLE IF NOT EXISTS don_seasons (season TEXT NOT NULL, tag TEXT NOT NULL, don INTEGER, rcv INTEGER, PRIMARY KEY (season, tag));
