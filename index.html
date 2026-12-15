@@ -301,7 +301,7 @@ const SG = {
   drawBar() {
     const b = $('#sg-bar');
     b.className = this.on ? '' : 'off';
-    b.innerHTML = `<div class="in"><span class="sh">ShopSafe</span><span>${this.on ? 'ShopSafe is on. It checks this page for tricks that could cost you money or privacy.' : 'ShopSafe is off. Warnings are hidden.'}</span><button onclick="SG.toggle()">${this.on ? 'Turn off ShopSafe' : 'Turn on ShopSafe'}</button></div>`;
+    b.innerHTML = `<div class="in"><span class="sh">ShopSafe</span><span>${this.on ? 'ShopSafe is on. It checks this page for tricks that could cost you money or privacy.' : 'ShopSafe is off. Warnings are hidden.'}</span></div>`;
   },
   toggle() {
     this.on = !this.on; R.tool.on = this.on;
