@@ -1,5 +1,6 @@
 # Saves clan data every 15 minutes, even when nobody opens the app.
 # It calls the site's /api/cron twice (the second call fetches more player details).
+# Never fails the run (so GitHub doesn't email you while the site is being set up); check the log output instead.
 name: Collect clan data
 on:
   schedule:
@@ -11,6 +12,6 @@ jobs:
     timeout-minutes: 4
     steps:
       - run: |
-          curl -fsS -X POST https://partybox-e35.pages.dev/api/cron; echo
+          curl -sS -m 60 -X POST https://partybox-e35.pages.dev/api/cron || true; echo
           sleep 65
-          curl -fsS -X POST https://partybox-e35.pages.dev/api/cron; echo
+          curl -sS -m 60 -X POST https://partybox-e35.pages.dev/api/cron || true; echo
