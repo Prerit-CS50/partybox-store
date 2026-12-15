@@ -1,0 +1,16 @@
+# Saves clan data every 15 minutes, even when nobody opens the app.
+# It calls the site's /api/cron twice (the second call fetches more player details).
+name: Collect clan data
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - run: |
+          curl -fsS -X POST https://partybox-e35.pages.dev/api/cron; echo
+          sleep 65
+          curl -fsS -X POST https://partybox-e35.pages.dev/api/cron; echo

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Reset a password</title>
+<style>
+  :root { --bg: #eef0f4; --surface: #fff; --line: #d3d7e2; --fg: #1c2030; --muted: #5f6680; --accent: #6b34d9; --ok: #18794e; --bad: #c2362b; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #12141c; --surface: #1b1e29; --line: #2e3242; --fg: #eceef5; --muted: #a0a6bb; --accent: #a685ff; --ok: #4fd18b; --bad: #ff7a6b; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: var(--bg); color: var(--fg); font: 15px/1.45 system-ui, -apple-system, sans-serif; }
+  form { width: 100%; max-width: 380px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 24px 20px; display: grid; gap: 12px; }
+  h1 { margin: 0 0 4px; font-size: 22px; }
+  p { margin: 0; color: var(--muted); font-size: 13.5px; }
+  label { display: grid; gap: 5px; font-size: 13px; color: var(--muted); }
+  input { height: 44px; font-size: 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); padding: 0 12px; }
+  button { height: 46px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; }
+  #msg.ok { color: var(--ok); } #msg.err { color: var(--bad); }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<form id="f">
+  <h1>Reset a password</h1>
+  <p>For the app owner. Needs the admin key you set in Cloudflare.</p>
+  <label>Admin key<input id="key" type="password" required autocomplete="off"></label>
+  <label>Username<input id="user" required autocapitalize="none" spellcheck="false"></label>
+  <label>New password<input id="pw" type="password" required minlength="8" autocomplete="new-password"></label>
+  <button type="submit">Reset password</button>
+  <p id="msg" role="status"></p>
+  <p><a href="/">Back to the app</a></p>
+</form>
+<script>
+document.getElementById("f").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const msg = document.getElementById("msg");
+  msg.className = ""; msg.textContent = "One moment…";
+  try {
+    const r = await fetch("/api/admin/reset", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ key: key.value, username: user.value.trim(), password: pw.value }) });
+    const b = await r.json().catch(() => ({}));
+    if (r.ok) { msg.className = "ok"; msg.textContent = "Done. They can log in with the new password."; pw.value = ""; }
+    else { msg.className = "err"; msg.textContent = b.error || "Couldn't reset."; }
+  } catch { msg.className = "err"; msg.textContent = "Couldn't reach the server."; }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+-- Clan HQ tables. The app also creates these by itself on first use, so running this is optional.
+CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, username TEXT NOT NULL UNIQUE COLLATE NOCASE, pw_hash TEXT NOT NULL, pw_salt TEXT NOT NULL, fails INTEGER NOT NULL DEFAULT 0, locked_until INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, user_id TEXT NOT NULL, expires INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS sessions_user ON sessions(user_id);
+CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);
+CREATE TABLE IF NOT EXISTS clans (tag TEXT PRIMARY KEY, name TEXT, badge TEXT, sort INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1, added INTEGER, polled INTEGER, info TEXT);
+CREATE TABLE IF NOT EXISTS members (tag TEXT PRIMARY KEY, name TEXT, clan TEXT, role TEXT, th INTEGER, exp INTEGER, trophies INTEGER, bb INTEGER, league TEXT, league_id INTEGER, don INTEGER, rcv INTEGER, war_pref TEXT, heroes TEXT, war_stars INTEGER, attack_wins INTEGER, ach INTEGER, cap INTEGER, first_seen INTEGER, joined INTEGER, left_at INTEGER, last_active INTEGER, detail_at INTEGER, updated INTEGER);
+CREATE INDEX IF NOT EXISTS members_clan ON members(clan);
+CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, clan TEXT, tag TEXT, name TEXT, kind TEXT NOT NULL, info TEXT);
+CREATE INDEX IF NOT EXISTS events_at ON events(at);
+CREATE INDEX IF NOT EXISTS events_tag ON events(tag);
+CREATE TABLE IF NOT EXISTS activity (tag TEXT NOT NULL, day TEXT NOT NULL, PRIMARY KEY (tag, day));
+CREATE TABLE IF NOT EXISTS wars (id TEXT PRIMARY KEY, clan TEXT NOT NULL, kind TEXT, season TEXT, round INTEGER, war_tag TEXT, state TEXT, prep INTEGER, start INTEGER, end INTEGER, size INTEGER, per INTEGER, opp_tag TEXT, opp_name TEXT, opp_badge TEXT, badge TEXT, stars INTEGER, pct REAL, attacks INTEGER, opp_stars INTEGER, opp_pct REAL, opp_attacks INTEGER, result TEXT, updated INTEGER);
+CREATE INDEX IF NOT EXISTS wars_end ON wars(end);
+CREATE TABLE IF NOT EXISTS war_members (war_id TEXT NOT NULL, tag TEXT NOT NULL, name TEXT, th INTEGER, pos INTEGER, used INTEGER, allowed INTEGER, PRIMARY KEY (war_id, tag));
+CREATE INDEX IF NOT EXISTS war_members_tag ON war_members(tag);
+CREATE TABLE IF NOT EXISTS war_hits (war_id TEXT NOT NULL, tag TEXT NOT NULL, ord INTEGER NOT NULL, def_tag TEXT, def_th INTEGER, def_pos INTEGER, stars INTEGER, pct REAL, secs INTEGER, fresh INTEGER, new_stars INTEGER, PRIMARY KEY (war_id, tag, ord));
+CREATE INDEX IF NOT EXISTS war_hits_tag ON war_hits(tag);
+CREATE TABLE IF NOT EXISTS cwl_tags (war_tag TEXT PRIMARY KEY, season TEXT, clan TEXT, round INTEGER, ours INTEGER, ended INTEGER);
+CREATE TABLE IF NOT EXISTS raids (clan TEXT NOT NULL, start INTEGER NOT NULL, end INTEGER, state TEXT, loot INTEGER, attacks INTEGER, districts INTEGER, raids_done INTEGER, off_reward INTEGER, def_reward INTEGER, updated INTEGER, PRIMARY KEY (clan, start));
+CREATE TABLE IF NOT EXISTS raid_members (clan TEXT NOT NULL, start INTEGER NOT NULL, tag TEXT NOT NULL, name TEXT, attacks INTEGER, lim INTEGER, looted INTEGER, PRIMARY KEY (clan, start, tag));
+CREATE INDEX IF NOT EXISTS raid_members_tag ON raid_members(tag);
